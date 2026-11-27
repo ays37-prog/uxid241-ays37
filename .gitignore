@@ -2,4 +2,4 @@ config.php
 .DS_Store
 images/
 images.zip
-config-production.php
+config_production.php

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+
+
+
+
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -62,6 +66,7 @@ $database_recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
     <h1>Admin Panel</h1>
     <h2>Welcome back!</h2>
     <h2>Manage Recipes Here:</h2>
+    <br>
 
     <div class="centered-container">
          <a href="create_recipe.php" class="round-button">+ Add New Recipe</a>

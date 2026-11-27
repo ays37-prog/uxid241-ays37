@@ -3,6 +3,8 @@ declare(strict_types=1);
 session_start();
 
 
+
+
 // only logged-in admins can access this page
 if (!isset($_SESSION['user_id'])) {
   header('Location: login.php');

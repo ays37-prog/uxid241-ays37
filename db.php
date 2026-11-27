@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+
+
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 //report errors don't let them just go
 
@@ -15,7 +17,7 @@ try {
     $config['db_password'],
     $config['db_name'],
     $config['db_port'],
-    $config['db_socket']
+    // $config['db_socket']
   );
 
   mysqli_set_charset($conn, 'utf8mb4');

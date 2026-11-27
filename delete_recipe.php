@@ -1,6 +1,10 @@
 <?php
-
 declare(strict_types=1);
+
+
+
+
+
 
 session_start();
 
@@ -146,11 +150,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!-- Delete recipe button -->
 <form action="delete_recipe.php?id=<?= (int) $recipe['id']; ?>" method="POST">
-<button type="submit" class="dark-button">Yes, Delete Recipe</button>
+<button type="submit" class="dark-button">✓ Yes, Delete</button>
 </form>
 <br><br>
 <!-- Cancel recipe button -->
-<a href="admin.php" class="round-button">Cancel</a>
+<a href="admin.php" class="creme-button">✖ No, Cancel</a>
 
 </main>
 </body>

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+
+
 session_start();
 
 require __DIR__ . '/db.php';
@@ -137,8 +139,11 @@ $login_error = 'Invalid email or password';}
       <!-- sends email and pw to login.php with POST -->
     </form>
 
+    <br>
+    <h2>OR</h2>
+    <br>
 
-    <br><br><br>
+    
 <a href="register.php" class="creme-button">
   Create an Account
 </a>

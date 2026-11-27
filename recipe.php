@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+
 require __DIR__ . '/db.php';
 $recipe_id = (int) ($_GET['id'] ?? 0);
 
@@ -71,17 +72,17 @@ function escape_html(string $text): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=10">
     <title><?= escape_html($recipe['title']); ?></title>
 </head>
-<body class="recipe-page">
+<body>
 
+  <div class="centered-container">
+  <a href="index.php" class="round-button">← Back to Recipes</a>
+  </div>  
+  
 
-
-<!-- BACK BUTTON -->
-  <a href="index.php" class="round-button">Back to Recipes</a>
-
-
+<main class="recipe-page">
 
 
 <!-- AI ASSISTED CODE PAGE STRUCTURE -->
@@ -130,21 +131,25 @@ function escape_html(string $text): string {
 
 
 <!-- INDIVIDUAL RECIPE INGREDIENTS LISTED 1-10 -->
-<h2>Ingredients</h2>
+<section class="ingredients-container">
 
-    <ul>
+  <h2>Ingredients</h2>
+
+  <ul>
     <?php for ($i = 1; $i <= 10; $i++) : ?>
 
-    <?php
-      $ingredient = $recipe['ingredient_' . $i];
-    ?>
+      <?php
+        $ingredient = $recipe['ingredient_' . $i];
+      ?>
 
-    <?php if (!empty($ingredient)) : ?>
-      <li><?= escape_html($ingredient); ?></li>
-    <?php endif; ?>
+      <?php if (!empty($ingredient)) : ?>
+        <li><?= escape_html($ingredient); ?></li>
+      <?php endif; ?>
 
-  <?php endfor; ?>
-</ul>
+    <?php endfor; ?>
+  </ul>
+
+</section>
 
 
 
@@ -202,6 +207,14 @@ function escape_html(string $text): string {
 
 
 
+
+</main>
+
+<br><br><br>
+
+  <div class="centered-container">
+  <a href="index.php" class="round-button">← Back to Recipes</a>
+  </div>  
 
 </body>
 </html>
