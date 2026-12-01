@@ -1,4 +1,4 @@
-/* COLOR VARIABLES */
+/* color variables */
 :root {
     --color-gold: #c99825;
     --color-cream: #fff8e3;
@@ -112,7 +112,7 @@ p {
 
 
 
-/* CARD TEXT */
+/* recipe card text */
 
 .recipe-card h3 {
     color: var(--color-dark);
@@ -141,7 +141,7 @@ p {
 
 
 
-/* CARD ITSELF */
+/* recipe cards itself */
 
 .recipe-grid {
     display: grid;
@@ -178,7 +178,7 @@ p {
 
 
 
-/* NO LINK UNDERLINES */
+/* no link underlining */
 
 .recipe-grid > a {
     color: inherit;
@@ -189,7 +189,7 @@ p {
 
 
 
-/* FILTER FILTRATION BUTTONS STYLING */
+/* filter filtration button styling */
 
 .category-filters {
     display: flex;
@@ -227,7 +227,7 @@ p {
 
 
 
-/* SEARCHBAR STYLING */
+/* searchbar styling */
 
 form[method="GET"] {
     display: flex;
@@ -266,7 +266,7 @@ form[method="GET"] {
 
 
 
-/* INDIVIDUAL RECIPE PAGE */
+/* individual recipe page*/
 
 .recipe-page {
     max-width: 1300px;
@@ -274,12 +274,12 @@ form[method="GET"] {
     background-color: var(--color-cream);
     padding: 70px;
     border-radius: 50px;
-    margin-top: 50px;
+    margin-top: 0px;
 }
 
 
 
-/* ALL NORMAL RECIPE TEXT */
+/* all normal recipe text */
 
 .recipe-page p,
 .recipe-page li {
@@ -293,7 +293,7 @@ form[method="GET"] {
 
 
 
-/* RECIPE TITLE */
+/* recipe title */
 
 .recipe-page h1 {
     margin: 20px 0 0;
@@ -306,7 +306,7 @@ form[method="GET"] {
 
 
 
-/* SECTION HEADINGS */
+/* section headings */
 
 .recipe-page h2 {
     margin-top: 35px;
@@ -316,7 +316,7 @@ form[method="GET"] {
 
 
 
-/* MAIN RECIPE IMAGE */
+/* main recipe image */
 
 .recipe-page > img {
     display: block;
@@ -329,7 +329,7 @@ form[method="GET"] {
 
 
 
-/* INGREDIENTS WHITE CARD */
+/* ingredients on a white card */
 
 .ingredients-container {
     max-width: 700px;
@@ -357,7 +357,7 @@ form[method="GET"] {
 
 
 
-/* TOOLS AND TIPS CARDS */
+/*tools and tips cards */
 
 .recipe-note {
     max-width: 700px;
@@ -383,7 +383,7 @@ form[method="GET"] {
 
 
 
-/* INSTRUCTIONS */
+/* recipe instrucitons*/
 
 .instruction-step {
     margin: 0 auto 60px;
@@ -410,7 +410,7 @@ form[method="GET"] {
 
 
 
-/* CENTER ALL INSTRUCTION IMAGES */
+/* center all instruction images */
 
 .instruction-step img {
     display: block;
@@ -423,7 +423,7 @@ form[method="GET"] {
 
 
 
-/* BACK BUTTON LOOKS NICER (NOT DONE) */
+/* back button  */
 
 .back-button {
     display: inline-block;
@@ -440,7 +440,7 @@ form[method="GET"] {
 
 
 
-/* GRID 3, 2, 1 RESPONSIVENESS */
+/* grid 3 2 1 responsiveness */
 
 @media (max-width: 1000px) {
 
@@ -478,7 +478,7 @@ form[method="GET"] {
     }
 
 
-    /* FILTER BUTTONS */
+    /* filter buttons */
 
     .category-filters a {
         flex: 1 1 auto;
@@ -503,7 +503,7 @@ form[method="GET"] {
 
 
 
-/* BLACK ROUND BUTTON */
+/* black round button */
 
 .round-button {
     display: inline-block;
@@ -550,7 +550,7 @@ form[method="GET"] {
 
 
 
-/* STYLING ADMIN CARD EDIT AND DELETE */
+/* styling round admin card edit and delete */
 
 .recipe-card {
     position: relative;
@@ -628,7 +628,7 @@ form[method="GET"] {
 
 
 
-/* UPLOAD SAFE IMAGES FORM ENTRY */
+/* upload safe images form entry field */
 
 input[type="file"].form-input {
     height: auto;
@@ -655,7 +655,7 @@ input[type="file"].form-input::file-selector-button {
 
 
 
-/* CREME BUTTON */
+/* creme button*/
 
 .creme-button {
     display: inline-block;
@@ -672,4 +672,64 @@ input[type="file"].form-input::file-selector-button {
 .creme-button:hover {
     box-shadow: 0 10px 20px rgba(255, 248, 191, 0.742);
     transform: translateY(-2px);
+}
+
+/* instructions form image labels */
+label[for^="step_image_"] {
+    font-family: 'glacial', Arial, Helvetica, sans-serif;
+    color: var(--color-cream);
+    font-size: 20px;
+    text-align: center;
+}
+
+/* ingredient input form labels */
+label[for^="ingredient_"] {
+    font-family: 'glacial', Arial, Helvetica, sans-serif;
+    color: var(--color-cream);
+    font-size: 20px;
+    text-align: center;
+}
+
+/* global font styling */
+body {
+    font-family: 'glacial', Arial, Helvetica, sans-serif;
+}
+
+/* all buttons and links*/
+button,
+input[type="submit"],
+.round-button,
+.dark-button,
+.creme-button,
+.admin-icon-button {
+    font-family: 'glacial', Arial, Helvetica, sans-serif;
+}
+
+/* button text colors */
+.round-button,
+.dark-button,
+.admin-icon-button {
+    color: var(--color-cream);
+}
+
+.creme-button {
+    color: var(--color-dark);
+}
+
+/* admine recipe cards are clickable and will open in recipe php */
+.admin-recipe-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+
+/* keep edit and delete buttons above the cards */
+.admin-icon-button {
+    z-index: 2;
+}
+
+/* show pointer when hovering over card */
+.recipe-card {
+    cursor: pointer;
 }

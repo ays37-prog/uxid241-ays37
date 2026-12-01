@@ -81,7 +81,7 @@ $login_error = 'Invalid email or password';}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Log In | UXID 241 Cookbook</title>
-  <link rel="stylesheet" href="style.css?v=99">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 

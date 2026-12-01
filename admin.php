@@ -53,7 +53,7 @@ $database_recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Panel | UXID 241 Cookbook</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 
@@ -82,6 +82,15 @@ $database_recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
 <div class="recipe-grid">
     <?php foreach ($database_recipes as $recipe) : ?>
     <article class="recipe-card">
+
+    <!-- AI-assisted doce: 
+     how to make a clickable recipe card that opens the recipe in recipe.php, 
+     without interfering with admin buttons -->
+<a
+  href="recipe.php?id=<?= (int) $recipe['id']; ?>"
+  class="admin-recipe-link"
+  aria-label="View <?= htmlspecialchars($recipe['title'], ENT_QUOTES, 'UTF-8'); ?>">
+</a>
 
       <!--AI assisted code: 
       is there a way to change the buttons actually to each be round? 

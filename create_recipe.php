@@ -78,6 +78,62 @@ function make_safe_name(
 }
 
 
+// AI assisted code:
+// prompt: validate and save recipe images securely and in a 
+// way that is reusable for main image, ingredients image, 
+// and instruction images.
+
+function save_recipe_image(array $image): string {
+  if ($image['error'] !== UPLOAD_ERR_OK) {
+    throw new RuntimeException('Image upload failed.');
+  }
+
+  if ($image['size'] > 2 * 1024 * 1024) {
+    throw new RuntimeException('Image must be 2 MB or smaller.');
+  }
+
+  $finfo = new finfo(FILEINFO_MIME_TYPE);
+  $mime = $finfo->file($image['tmp_name']);
+
+  $allowed_types = [
+    'image/jpeg' => 'jpg',
+    'image/png' => 'png',
+    'image/webp' => 'webp'
+  ];
+
+  if (!isset($allowed_types[$mime])) {
+    throw new RuntimeException(
+      'Only JPG, PNG, and WebP images are allowed.'
+    );
+  }
+
+  $upload_folder = __DIR__ . '/uploads';
+
+  // get extension from verified mime type
+  $extension = $allowed_types[$mime];
+  // create unique filename
+  $safe_name = make_safe_name(
+    $image['name'],
+    $extension,
+    $upload_folder
+  );
+
+
+  // create final locaiion
+  $target = $upload_folder . '/' . $safe_name;
+
+  // move img from temporary stoarage location to uploads
+  if (!move_uploaded_file($image['tmp_name'], $target)) {
+    throw new RuntimeException('Could not save the image.');
+  }
+
+  // return to store in mySQL
+  return 'uploads/' . $safe_name;
+}
+
+
+
+
 
 // AI-assisted code:
 // PROMPT: using a prepared statement, set up this form so 
@@ -88,156 +144,282 @@ $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
+  // COLLECT RECIPE INFORMATION
   $title = trim($_POST['title'] ?? '');
   $description = trim($_POST['description'] ?? '');
-  $servings = (int) ($_POST['servings'] ?? 0);
-  $category_id = (int) ($_POST['category_id'] ?? 0);
+  $subtitle = trim($_POST['subtitle'] ?? '');
+  $prep_time = trim($_POST['prep_time'] ?? '');
+  $tools = trim($_POST['tools'] ?? '');
+  $tips = trim($_POST['tips'] ?? '');
+
+  $servings_input = trim((string) ($_POST['servings'] ?? ''));
+  $category_input = trim((string) ($_POST['category_id'] ?? ''));
+
+  $servings = filter_var($servings_input, FILTER_VALIDATE_INT);
+  $category_id = filter_var($category_input, FILTER_VALIDATE_INT);
+
+  // COLLECT ALL 10 INGREDIENTS
+  $ingredients = [];
+
+  for ($i = 1; $i <= 10; $i++) {
+    $ingredients[$i] = trim($_POST['ingredient_' . $i] ?? '');
+  }
+
+  // COLLECT ALL 10 INSTRUCTION STEPS
+  $instructions = [];
+
+  for ($i = 1; $i <= 10; $i++) {
+    $instruction = trim($_POST['instruction_' . $i] ?? '');
+
+    if ($instruction !== '') {
+      $instructions[$i] = $instruction;
+    }
+  }
 
 
-
-  // validate regular recipe information
-  if ($title === '') {
-    $errors[] = 'Recipe title is required.';
+  // VALIDATE REGULAR RECIPE INFORMATION
+  if ($title === '' || mb_strlen($title) > 120) {
+    $errors[] = 'Recipe title is required and must be 120 characters or fewer.';
   }
 
   if ($description === '') {
     $errors[] = 'Description is required.';
   }
 
-  if ($servings < 1) {
-    $errors[] = 'Servings must be at least 1.';
+  if (mb_strlen($subtitle) > 255) {
+    $errors[] = 'Subtitle must be 255 characters or fewer.';
   }
 
-  if ($category_id < 1) {
-    $errors[] = 'Please choose a category.';
+  if ($servings === false || $servings < 1 || $servings > 1000) {
+    $errors[] = 'Servings must be between 1 and 1000.';
+  }
+
+  // CHECK CATEGORY AGAINST THE ACTUAL DATABASE
+  if ($category_id === false || $category_id < 1) {
+    $errors[] = 'Please choose a valid category.';
+  } else {
+    $category_result = mysqli_execute_query(
+      $conn,
+      'SELECT id FROM categories WHERE id = ?',
+      [$category_id]
+    );
+
+    if (!mysqli_fetch_assoc($category_result)) {
+      $errors[] = 'Please choose a valid category.';
+    }
+  }
+
+  // PREPARATION TIME IS OPTIONAL
+  $prep_time_value = null;
+
+  if ($prep_time !== '') {
+    $checked_time = filter_var($prep_time, FILTER_VALIDATE_INT);
+
+    if ($checked_time === false || $checked_time < 0) {
+      $errors[] = 'Preparation time must be a non-negative whole number.';
+    } else {
+      $prep_time_value = $checked_time;
+    }
+  }
+
+  // VALIDATE INGREDIENT LENGTHS
+  foreach ($ingredients as $ingredient) {
+    if (mb_strlen($ingredient) > 255) {
+      $errors[] = 'Each ingredient must be 255 characters or fewer.';
+      break;
+    }
   }
 
 
-
-  // check for red flags in recipe image
+  // CHECK MAIN RECIPE IMAGE
   $image = $_FILES['recipe_image'] ?? null;
 
-  // did the image upload successfully
-  if (
-    !$image ||
-    $image['error'] !== UPLOAD_ERR_OK
-  ) {
+  if (!$image || $image['error'] !== UPLOAD_ERR_OK) {
     $errors[] = 'Please upload a recipe image.';
   }
 
+  // OPTIONAL INGREDIENTS IMAGE
+  $ingredients_image = $_FILES['ingredients_image'] ?? null;
 
-  // MB size check. is it too large
   if (
-    $image &&
-    $image['error'] === UPLOAD_ERR_OK &&
-    $image['size'] > 2 * 1024 * 1024
+    $ingredients_image &&
+    !in_array(
+      $ingredients_image['error'],
+      [UPLOAD_ERR_OK, UPLOAD_ERR_NO_FILE],
+      true
+    )
   ) {
-    $errors[] = 'The recipe image must be 2 MB or smaller.';
+    $errors[] = 'Ingredients image upload failed.';
   }
 
+  // CHECK OPTIONAL INSTRUCTION IMAGES
+  for ($i = 1; $i <= 10; $i++) {
+    $step_image = $_FILES['step_image_' . $i] ?? null;
 
+    if (!$step_image || $step_image['error'] === UPLOAD_ERR_NO_FILE) {
+      continue;
+    }
 
-  // check actual file type jpg png webp
-  if (
-    $image &&
-    $image['error'] === UPLOAD_ERR_OK &&
-    $image['size'] <= 2 * 1024 * 1024
-  ) {
+    if ($step_image['error'] !== UPLOAD_ERR_OK) {
+      $errors[] = 'Step ' . $i . ' image upload failed.';
+    }
 
-    // examines the actual uploaded file instead of what it looks like upfront
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-
-    // inspect temporary file and tell what type of file it actually is
-    $mime = $finfo->file($image['tmp_name']);
-
-
-    // allowlist of file types that are actually allowed
-    // also connects each real MIME type to a safe extension
-    $allowed_types = [
-      'image/jpeg' => 'jpg',
-      'image/png' => 'png',
-      'image/webp' => 'webp'
-    ];
-
-
-    if (!isset($allowed_types[$mime])) {
-      $errors[] = 'Only JPG, PNG, and WebP images are allowed.';
+    // DO NOT SAVE AN IMAGE WITHOUT INSTRUCTION TEXT
+    if (!isset($instructions[$i])) {
+      $errors[] = 'Step ' . $i . ' needs instruction text if an image is selected.';
     }
   }
 
 
+  // AI-assisted code:
+  // Save recipe fields and instruction rows using prepared
+  // statements and a database transaction.
+  // Reuse the existing validated image-upload function.
 
-  // only continue if the form and image passed all validation
   if (empty($errors)) {
 
+    $saved_files = [];
+    $transaction_started = false;
 
-    // save the validated image and store location to uploads folder
-    $upload_folder = __DIR__ . '/uploads';
+    try {
 
+      // START DATABASE TRANSACTION
+      mysqli_begin_transaction($conn);
+      $transaction_started = true;
 
-    $extension = $allowed_types[$mime];
-    // gets trusted extension from real MIME type that was checked before
+      // SAVE MAIN IMAGE
+      $image_path = save_recipe_image($image);
+      $saved_files[] = $image_path;
 
+      // SAVE OPTIONAL INGREDIENTS IMAGE
+      $ingredients_image_path = null;
 
-    $safe_name = make_safe_name(
-      $image['name'],
-      $extension,
-      $upload_folder
-    );
+      if (
+        $ingredients_image &&
+        $ingredients_image['error'] === UPLOAD_ERR_OK
+      ) {
+        $ingredients_image_path = save_recipe_image($ingredients_image);
+        $saved_files[] = $ingredients_image_path;
+      }
 
+      // PREPARE INGREDIENT VALUES FOR DATABASE
+      $ingredient_values = [];
 
-    $target = $upload_folder . '/' . $safe_name;
-    // saves the complete final location:
-    // uploads/chicken-tacos.jpg
+      for ($i = 1; $i <= 10; $i++) {
+        $ingredient_values[] = $ingredients[$i] === ''
+          ? null
+          : $ingredients[$i];
+      }
 
+      // INSERT COMPLETE RECIPE
+      $recipe_sql = 'INSERT INTO recipes (
+        title,
+        description,
+        servings,
+        category_id,
+        subtitle,
+        prep_time,
+        main_image,
+        ingredients_image,
+        tools,
+        tips,
+        ingredient_1,
+        ingredient_2,
+        ingredient_3,
+        ingredient_4,
+        ingredient_5,
+        ingredient_6,
+        ingredient_7,
+        ingredient_8,
+        ingredient_9,
+        ingredient_10
+      ) VALUES (
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+      )';
 
-
-    // MOVE THE FILE FROM TEMPORARY PHP LOCATION INTO REAL UPLOADS FOLDER
-    if (!move_uploaded_file($image['tmp_name'], $target)) {
-
-      $errors[] = 'Could not save the recipe image.';
-    }
-
-
-
-    // only put into database if image saved successfully
-    if (empty($errors)) {
-
-      $image_path = 'uploads/' . $safe_name;
-      // this is the image path that will be saved in MySQL
-      $statement = mysqli_prepare(
-        $conn,
-        'INSERT INTO recipes
-          (title, description, servings, category_id, main_image)
-         VALUES (?, ?, ?, ?, ?)'
+      $recipe_values = array_merge(
+        [
+          $title,
+          $description,
+          $servings,
+          $category_id,
+          $subtitle,
+          $prep_time_value,
+          $image_path,
+          $ingredients_image_path,
+          $tools,
+          $tips
+        ],
+        $ingredient_values
       );
 
+      mysqli_execute_query($conn, $recipe_sql, $recipe_values);
 
-      mysqli_stmt_bind_param(
-        $statement,
-        'ssiis',
-        $title,
-        $description,
-        $servings,
-        $category_id,
-        $image_path
-      );
+      // GET THE ID OF THE RECIPE WE JUST CREATED
+      $recipe_id = mysqli_insert_id($conn);
 
 
-      mysqli_stmt_execute($statement);
+      // INSERT EACH COMPLETED INSTRUCTION
+      foreach ($instructions as $step_number => $instruction) {
 
-      // after successfully adding recipe, return to admin page
+        $step_image_path = null;
+        $step_image = $_FILES['step_image_' . $step_number] ?? null;
+
+        // SAVE OPTIONAL STEP IMAGE
+        if (
+          $step_image &&
+          $step_image['error'] === UPLOAD_ERR_OK
+        ) {
+          $step_image_path = save_recipe_image($step_image);
+          $saved_files[] = $step_image_path;
+        }
+
+        // PREPARED STATEMENT FOR INSTRUCTION ROW
+        mysqli_execute_query(
+          $conn,
+          'INSERT INTO instructions
+            (recipe_id, step_number, instruction, image)
+           VALUES (?, ?, ?, ?)',
+          [
+            $recipe_id,
+            $step_number,
+            $instruction,
+            $step_image_path
+          ]
+        );
+      }
+
+      // ALL DATABASE WRITES SUCCEEDED
+      mysqli_commit($conn);
+      $transaction_started = false;
+
       header('Location: admin.php');
       exit;
+
+    } catch (Throwable $error) {
+
+      // UNDO DATABASE CHANGES IF SOMETHING FAILED
+      if ($transaction_started) {
+        mysqli_rollback($conn);
+      }
+
+      // REMOVE NEWLY SAVED IMAGES FROM FAILED ATTEMPT
+      foreach ($saved_files as $saved_file) {
+        $file_location = __DIR__ . '/' . $saved_file;
+
+        if (is_file($file_location)) {
+          unlink($file_location);
+        }
+      }
+
+      error_log('Recipe creation failed: ' . $error->getMessage());
+
+      $errors[] = 'Could not save the recipe. Please try again.';
     }
   }
 }
-
 ?>
-
-
-
-
 
 
 
@@ -248,7 +430,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Add A Recipe | UXID 241 Cookbook</title>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 
@@ -259,7 +441,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <main class="login-page">
     <h1>Add a Recipe</h1>
+    
+<!-- AI Assisted code -->
+<!-- prompt: provide the sufficient cod ethat will enable users to 
+ create a new recipe by filling in forms that account for title, 
+ image, subtitle, etc in all my php admin fields -->
 
+<?php if (!empty($errors)) : ?>
+  <div class="login-error">
+    <?php foreach ($errors as $error) : ?>
+      <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+    <?php endforeach; ?>
+  </div>
+<?php endif; ?>
 
 <form
     action="create_recipe.php"
@@ -284,6 +478,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         name="recipe_image"
         accept=".jpg,.jpeg,.png,.webp"
         required>
+
+    <label for="subtitle"><h2>Recipe Subtitle</h2></label>
+    <input
+      class="form-input"
+      type="text"
+      id="subtitle"
+      name="subtitle"
+      maxlength="255">
+
+
+    <label for="prep_time"><h2>Preparation Time (Minutes)</h2></label>
+    <input
+      class="form-input"
+      type="number"
+      id="prep_time"
+      name="prep_time"
+      min="0">
 
 
       <label for="description"><h2>Description</h2></label>
@@ -319,15 +530,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <option value="4">Fish & Seafood</option>
         <option value="5">Pork</option>
         <option value="6">Turkey</option>
-
-
       </select>
 
 
+    <h2>Ingredients</h2>
+    <?php for ($i = 1; $i <= 10; $i++) : ?>
+      <label for="ingredient_<?= $i; ?>">Ingredient <?= $i; ?></label>
+      <input
+        class="form-input"
+        type="text"
+        id="ingredient_<?= $i; ?>"
+        name="ingredient_<?= $i; ?>"
+        maxlength="255">
+    <?php endfor; ?>
+
+
+      <label for="tools"><h2>Tools</h2></label>
+      <textarea
+        class="form-input"
+        id="tools"
+        name="tools"
+        rows="4"></textarea>
+
+
+      <label for="tips"><h2>Tips</h2></label>
+      <textarea
+        class="form-input"
+        id="tips"
+        name="tips"
+        rows="4"></textarea>
+
+
+
+  <!-- AI-ASSISTED CODE: 
+   prompt: can you assist in allowing users to 
+   add their subsequent image and ingredients 
+   into the form for submission? so every ingradient also egts an image upload,
+   but runs through the sanitization protocol -->
+
+<h2>Recipe Instructions</h2>
+
+<?php for ($i = 1; $i <= 10; $i++) : ?>
+  <label for="instruction_<?= $i; ?>">
+    <h2>Step <?= $i; ?></h2>
+  </label>
+
+  <textarea
+    class="form-input"
+    id="instruction_<?= $i; ?>"
+    name="instruction_<?= $i; ?>"
+    rows="4"></textarea>
+
+
+  <label for="step_image_<?= $i; ?>">
+    Step <?= $i; ?> Image (Optional)
+  </label>
+
+  <input
+    class="form-input"
+    type="file"
+    id="step_image_<?= $i; ?>"
+    name="step_image_<?= $i; ?>"
+    accept=".jpg,.jpeg,.png,.webp">
+<?php endfor; ?>
+
+
+<!-- optional ingredients image -->
+<label for="ingredients_image"><h2>Ingredients Image</h2></label>
+<input
+  class="form-input"
+  type="file"
+  id="ingredients_image"
+  name="ingredients_image"
+  accept=".jpg,.jpeg,.png,.webp">
+
       <br>
-      <button type="submit" class="dark-button">
-        Add Recipe
-      </button>
+      <button type="submit" class="dark-button">Add Recipe</button>
 
     </form>
 
@@ -335,6 +613,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </body>
 </html>
+
+
+
 
 
 

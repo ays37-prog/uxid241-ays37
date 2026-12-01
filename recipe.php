@@ -80,6 +80,8 @@ function escape_html(string $text): string {
   <div class="centered-container">
   <a href="index.php" class="round-button">← Back to Recipes</a>
   </div>  
+
+  <br><br>
   
 
 <main class="recipe-page">
