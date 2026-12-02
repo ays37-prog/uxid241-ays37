@@ -1,16 +1,13 @@
 <?php
 declare(strict_types=1);
 
-
-
-
-
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
   header('Location: login.php');
   exit;
 }
+// open session in memory. if there's no user_id send visitor to login.php and stop
 
 
 
@@ -24,26 +21,17 @@ if (!isset($_SESSION['user_id'])) {
 
 require __DIR__ . '/db.php';
 
-$sql = 'SELECT
-          recipes.id,
-          recipes.title,
-          recipes.subtitle,
-          recipes.main_image,
-          recipes.servings,
-          categories.name AS category
+$sql = 'SELECT recipes.id, recipes.title, recipes.subtitle, recipes.main_image,
+               recipes.servings, categories.name AS category
         FROM recipes
-        INNER JOIN categories
-          ON recipes.category_id = categories.id
+        INNER JOIN categories ON recipes.category_id = categories.id
         ORDER BY recipes.title';
 
 $result = mysqli_query($conn, $sql);
-
 $database_recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
-// connects this page to load the php admin database intel, ready for pulling
+// load db connection and get every recipe with just columns needed for card
+// swap category number for names, sort alphabetically, turn the result into a list
 ?>
-
-
-
 
 
 <!DOCTYPE html>
@@ -55,9 +43,6 @@ $database_recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
   <title>Admin Panel | UXID 241 Cookbook</title>
   <link rel="stylesheet" href="style.css?v=10">
 </head>
-
-
-
 
 
 <body>
@@ -74,10 +59,6 @@ $database_recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
     </div>
 
 
-
-
-      
-    <!--Recipe management list to mimick index.php without damaging real index.php-->
     <!--AI assisted code: see prompt above-->  
 <div class="recipe-grid">
     <?php foreach ($database_recipes as $recipe) : ?>

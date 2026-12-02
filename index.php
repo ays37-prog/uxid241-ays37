@@ -1,29 +1,28 @@
 <?php
 declare(strict_types=1); 
 
-
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
 // strict about type of information accepted
 
 session_start();
+
 
 require __DIR__ . '/db.php';
 // before continuing, load and run code from db.php
 // DIR is the directory to find db.php
 
 
+
+
 function get_input(string $input_name): string {
-//  GET & POST 
   return trim($_GET[$input_name] ?? '');
-} // GET what user entered, trim spaces, returns cleaned text
+} // GET what user entered, trim spaces, returns '' if not exist, cleans text
 
 
   // if it does not exist, use an empty string instead
 function post_input(string $input_name): string {
   return trim($_POST[$input_name] ?? '');
-} // gets what user entered, trims spaces, returns clean text
+} // POST same but for data sent. not used in this page 
+// but gets what user entered, trims spaces, returns clean text
 
 
 function escape_html(string $text_to_escape): string {
@@ -33,6 +32,8 @@ function escape_html(string $text_to_escape): string {
 
 $food_searched_in_bar = get_input('recipe_search');
 $selected_category = get_input('category');
+// selected category or searched term is put in the URL
+
 
 
 $sql = 'SELECT
@@ -73,7 +74,7 @@ $sql = 'SELECT
 
 
 
-// AI-assisted: search the database safely with a prepared LIKE statement.
+// AI-assisted code : search the database safely with a prepared LIKE statement.
 if ($food_searched_in_bar !== '') {
   $search_term = '%' . $food_searched_in_bar . '%';
   $search_sql = 'SELECT
@@ -103,7 +104,8 @@ if ($food_searched_in_bar !== '') {
                    OR recipes.description LIKE ?
                    OR categories.name LIKE ?
                 ORDER BY recipes.title';
-
+//LIKE keeps only recipes where the searched word appears in the title, description, or category.
+// ? are placeholders
 
   $result = mysqli_execute_query(
     $conn,
@@ -123,9 +125,13 @@ $database_recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
 
 
-// FILTRATION LINKS ACTUALLY FILTER THE RECIPES
+// filtration links actually filter the recipes
+// if a category is chosen, go through recipe list
+// look at each recipe one at a time. asks if category equals chosen one
 if ($selected_category !== '') {
   $database_recipes = array_filter(
+// removes non matching recipes
+
     $database_recipes,
     function ($recipe) use ($selected_category) {
       return $recipe['category'] === $selected_category;
@@ -189,21 +195,12 @@ if ($selected_category !== '') {
 </form> 
 
 
-
-
-
-
-
-
-<!--NUMBER OF HOW MANY RECIPES MATCH YOUR SEARCH -->
+<!--show number how many recipes match your search -->
 <h2>&diams; <?= count($database_recipes); ?>  Recipes Match Your Search &diams; </h2>
 <br><br><br>
 
 
-
-
-<!--AI ASSISTED FILTRATION CODE -->
-<!--Promppt: Please show me how to set up the initial filtration button system based off of chicken, beef, vegetarian, fish & seafood, pork, and turkey categories in my php admin -->
+<!--AI ASSISTED CODE: show me how to set up the initial filtration button system based off of chicken, beef, vegetarian, fish & seafood, pork, and turkey categories in my php admin -->
 <!--Second Promppt: Show me how to visually indicate the current filter in use, working with CSS. -->
 <div class="category-filters">
 
@@ -252,39 +249,38 @@ if ($selected_category !== '') {
 
 
 
-<!-- AI assisted code:-->
- <!-- prompt: setup a recipe card grid display 
+<!-- AI assisted code:setup a recipe card grid display 
   in which each recipe card contains its name, 
   subtitle, category, and serving size. Set it up in such 
   a way I can adjust the layout in css later-->
 <div class="recipe-grid">
 <?php foreach ($database_recipes as $recipe) : ?>
-  <!-- loop through each recipe returned from the database. -->
-  <!-- 1st ancho-orange chicken db row, 2nd beef medallions db row, 3rd broccoli & pesto sw db row -->
+  <!-- print whatever survived hrough filtration.-->
 
 
 
-<!-- RECIPE CARDS -->
+<!-- individual recipe cards -->
   <a href="recipe.php?id=<?= (int) $recipe['id']; ?>">
   <article class="recipe-card">
-<!-- RECIPE IMAGE -->
+
+
   <?php if (!empty($recipe['main_image'])) : ?>
     <img
     src="<?= escape_html($recipe['main_image']); ?>"
     alt="<?= escape_html($recipe['title']); ?>">
   <?php endif; ?>
-<!-- RECIPE TITLE -->
+
   <h3><?= escape_html($recipe['title']); ?></h3>
-<!-- RECIPE  SUBTITLE -->
-    <?php if (!empty($recipe['subtitle'])) : ?>
+
+  <?php if (!empty($recipe['subtitle'])) : ?>
     <p><?= escape_html($recipe['subtitle']); ?></p>
     <?php endif; ?>
-<!--CATEGORY -->
+
     <div class="recipe-info">
       <span class="recipe-category">
       <?= escape_html($recipe['category']); ?>
       </span>
-<!--SEVINGS -->
+
       <span class="recipe-servings">
       <?= escape_html((string) $recipe['servings']); ?> servings
       </span>

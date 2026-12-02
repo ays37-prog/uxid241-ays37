@@ -5,7 +5,7 @@ session_start();
 
 
 
-// only logged-in admins can access this page
+// only logged in admins can access this page
 if (!isset($_SESSION['user_id'])) {
   header('Location: login.php');
   exit;
@@ -14,10 +14,10 @@ if (!isset($_SESSION['user_id'])) {
 require __DIR__ . '/db.php';
 
 
+// AI-assisted code: safely retrieve one recipe by its ID.
+// with precautions for an invalid or missing ID.
 
-//
 // GET THE RECIPE ID FROM THE URL
-//
 $recipe_id = (int) ($_GET['id'] ?? 0);
 
 if ($recipe_id < 1) {
@@ -25,7 +25,7 @@ if ($recipe_id < 1) {
 }
 
 
-// AI-assisted: retrieve the complete recipe using a prepared statement.
+// AI-assisted code: retrieve the complete recipe using a prepared statement.
 $result = mysqli_execute_query(
   $conn,
   'SELECT * FROM recipes WHERE id = ?',
@@ -34,12 +34,13 @@ $result = mysqli_execute_query(
 
 $recipe = mysqli_fetch_assoc($result);
 
+// stop this that recipe does not exist
 if (!$recipe) {
   exit('Recipe not found.');
 }
 
 
-// RETRIEVE EXISTING INSTRUCTIONS
+// retrieve existing instructions
 $instructions_result = mysqli_execute_query(
   $conn,
   'SELECT id, step_number, instruction, image
@@ -57,7 +58,7 @@ foreach (mysqli_fetch_all($instructions_result, MYSQLI_ASSOC) as $step) {
 
 
 // AI-assisted: validate optional replacement images.
-// The original image remains unchanged if no file is selected.
+// the original image remains unchanged if no file is selected.
 function save_edit_image(array $image): string {
 
   if ($image['error'] !== UPLOAD_ERR_OK) {
@@ -368,7 +369,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($errors)) {
 
 
 
-<!-- AI-assisted: Edit form prefilled from MySQL -->
+<!-- AI-assisted: apply the same edit form from create recipe.php to editing a recipe, 
+ using same form conventions from createrecipe.php-->
 
 <?php if (!empty($errors)) : ?>
   <div class="login-error">
@@ -511,9 +513,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($errors)) {
   <?php endfor; ?>
 
   <br>
-  <button type="submit" class="dark-button">
-    Save Changes
-  </button>
+  <button type="submit" class="dark-button">Save Changes</button>
 </form>
 
 

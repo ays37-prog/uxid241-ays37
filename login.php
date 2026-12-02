@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-
-
 session_start();
 
 require __DIR__ . '/db.php';
@@ -17,20 +15,26 @@ require __DIR__ . '/db.php';
 // and begins a session.
 
 $login_error = '';
+// start with no login eror
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
+// did they submit the form?
+// only run this code if the form was submitted
   $email = trim($_POST['email'] ?? '');
   $password = $_POST['password'] ?? '';
+// post holds everything the form sent: 'email@gmail' and 'pw123'
+// ?? if missing use empty text
 
 
-  // PREPARED STATEMENT FINDS USER BY EMAIL
+  // PREPARED STATEMENT FINDS USER BY EMAIL IN THE DATABASE BY ID
   $statement = mysqli_prepare(
     $conn,
     'SELECT id, email, password_hash
      FROM users
      WHERE email = ?'
   );
+  //find in the row of users where the email matches something ill fill in shortly
+  // placeholder
 
 
   mysqli_stmt_bind_param(
@@ -38,14 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     's',
     $email
   );
-
+// fill in the ? with $email. s means string text
 
 
   mysqli_stmt_execute($statement);
-
   $result = mysqli_stmt_get_result($statement);
   $user = mysqli_fetch_assoc($result);
-
+  // found email@email and pwhash in users table
 
 
   // VERIFY ENTERED PASSWORD AGAINST STORED HASH
@@ -53,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user &&
     password_verify($password, $user['password_hash'])
   ) {
-
+  // if a user was found AND the types password matches the stored scrambled version 
 
 
     // CREATE A NEW SESSION ID AT LOGIN
@@ -61,17 +64,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
     $_SESSION['user_id'] = (int) $user['id'];
-
     header('Location: admin.php');
     exit;
   }
-
+  // send the visitor to admin.php and stop running this rile
 
 
 $login_error = 'Invalid email or password';}
 ?>
-
-
 
 
 <!DOCTYPE html>
@@ -84,20 +84,15 @@ $login_error = 'Invalid email or password';}
   <link rel="stylesheet" href="style.css?v=10">
 </head>
 
-
 <body>
     <a href="index.php" class="round-button">←  Back to Recipes</a>
 
   <main class="login-page">
-
-
     <h1>Log In</h1>
 
 
 
-
 <?php if ($login_error !== '') : ?>
-
   <p class="login-error">
     <?= htmlspecialchars(
       $login_error,
@@ -105,14 +100,13 @@ $login_error = 'Invalid email or password';}
       'UTF-8'
     ); ?>
   </p>
-
 <?php endif; ?>
     <!-- invalid email or password message -->
 
 
     <form action="login.php" method="POST">
-    <!-- sends the information back to login.php-->
-    <!-- send the submitted information inside the http request rather than putting it in the URL -->
+    <!-- send information to login.php hide request so not in URL-->
+    <!-- send submitted information inside the http request rather than putting it in the URL -->
 
       <label for="email"><h2>Email</h2></label>
       <input

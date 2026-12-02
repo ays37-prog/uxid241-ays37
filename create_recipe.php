@@ -3,9 +3,6 @@ declare(strict_types=1);
 session_start();
 
 
-
-
-
 if (!isset($_SESSION['user_id'])) {
   header('Location: login.php');
   exit;
@@ -17,18 +14,13 @@ require __DIR__ . '/db.php';
 
 
 // AI assisted code: 
-// Prompt: help me with creating a safe and unique filename for the user's uploaded image.
+// help me with creating a safe and unique filename for the user's uploaded image.
 function make_safe_name(
   string $original_name,
   string $extension,
   string $folder
 ): string {
-
-// needs 3 pieces of information
-// original name like My Delicious Pasta!!.JPG
-// extension type determined by the file's real MIME type such as jpg
-// and folder we're saving to "uploads"
-// the function eventually returns a string
+// turn whatever filename user uploaded into a clean, safe, unique one
 
 
   $base = pathinfo($original_name, PATHINFO_FILENAME);
@@ -79,7 +71,7 @@ function make_safe_name(
 
 
 // AI assisted code:
-// prompt: validate and save recipe images securely and in a 
+// validate and save recipe images securely and in a 
 // way that is reusable for main image, ingredients image, 
 // and instruction images.
 
@@ -208,6 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $errors[] = 'Please choose a valid category.';
     }
   }
+  
 
   // PREPARATION TIME IS OPTIONAL
   $prep_time_value = null;
@@ -413,9 +406,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
       }
 
-      error_log('Recipe creation failed: ' . $error->getMessage());
+// AI-assisted: temporary local debugging
+error_log('Recipe creation failed: ' . $error->getMessage());
 
-      $errors[] = 'Could not save the recipe. Please try again.';
+$errors[] = 'Could not save the recipe. Please try again.';
+
+// TEMPORARY DEBUGGING - LOCAL MAMP ONLY
+if (in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)) {
+  $errors[] = 'DEBUG: ' . $error->getMessage();
+}
     }
   }
 }
@@ -565,7 +564,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <!-- AI-ASSISTED CODE: 
    prompt: can you assist in allowing users to 
    add their subsequent image and ingredients 
-   into the form for submission? so every ingradient also egts an image upload,
+   into the form for submission? so every ingradient also gets an image upload,
    but runs through the sanitization protocol -->
 
 <h2>Recipe Instructions</h2>

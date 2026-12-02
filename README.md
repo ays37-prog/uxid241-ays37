@@ -30,3 +30,5 @@ Week 7: I used ChatGPT to assist in fostering a secure admin session upon email 
 Week 8: I used ChatGPT to assist in secure CRUD functionalities that enable users to create, read, update, and delete recipes. Some actions are carried out from form input, while others are through buttons. 
 
 Week 9: I used ChatGPT to assist in sanitizing the image filename, turning the origional file name into one that is completely lowercase, clear of non letter or number chracters,  trimmed of excess characters, and showcases its actual file extension type. AI was also usedto help create the register page that enables users to create an account.
+
+Week 10: I used ChatGPT to build out an extanded form for the create and edit page, allowing users to update or add instructions and instruction images to the recipe book. I also used claude to explain how the pages interwork with each other and what certain complex sections of code are doing to help me fully understand what's been biult.
