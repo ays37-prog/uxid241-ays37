@@ -118,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         src="<?= htmlspecialchars($recipe['main_image'], ENT_QUOTES, 'UTF-8'); ?>"
         alt="<?= htmlspecialchars($recipe['title'], ENT_QUOTES, 'UTF-8'); ?>">
         <?php endif; ?>
+        
 
         
         <h3><?= htmlspecialchars($recipe['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
