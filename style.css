@@ -733,3 +733,146 @@ input[type="submit"],
 .recipe-card {
     cursor: pointer;
 }
+
+
+/*cokbook case study page*/
+
+.case-study-page main {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+
+.case-study-page p {
+    font-family: 'glacial', Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+    max-width: 900px;
+}
+
+
+
+.case-study-page h2,
+.case-study-page h3,
+.case-study-page h4 {
+    font-family: 'munday', Arial, Helvetica, sans-serif;
+    color: black;
+    font-size: 40px;
+}
+
+
+.case-study-page .two-part-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 50px;
+    width: 100%;
+    margin: 40px auto;
+}
+
+
+.case-study-page .left-container {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+
+.case-study-page .left-container img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: 15px;
+}
+
+
+.case-study-page .right-container {
+    width: 100%;
+    min-width: 0;
+}
+
+
+.case-study-page .one-part-container {
+    max-width: 900px;
+    margin: 40px auto;
+    text-align: left;
+}
+
+
+.case-study-page .centered-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 40px auto;
+    text-align: center;
+}
+
+
+.case-study-page .one-fourth-item {
+    width: 100%;
+    max-width: 750px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 15px;
+}
+
+
+.case-study-page .one-fourth-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    transition: transform 0.5s ease;
+}
+
+
+.case-study-page .one-fourth-item img:hover {
+    transform: scale(1.03);
+}
+
+
+.case-study-page .button {
+    display: inline-block;
+    padding: 12px 20px;
+    margin-top: 20px;
+    border-radius: 30px;
+    background-color: var(--color-dark);
+    color: var(--color-cream);
+    text-decoration: none;
+    font-family: 'glacial', Arial, Helvetica, sans-serif;
+    transition: 0.5s ease;
+}
+
+.case-study-page .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(255, 248, 191, 0.5);
+}
+
+.case-study-page {
+    background-color: white;
+}
+
+
+@media (max-width: 768px) {
+
+    .case-study-page .two-part-container {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .case-study-page .one-part-container {
+        width: 100%;
+    }
+
+    .case-study-page .one-fourth-item {
+        max-width: 100%;
+    }
+
+    .case-study-page p {
+        font-size: 16px;
+    }
+}

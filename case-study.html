@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDM232 Cookbook Case Study | Amelia Suchanek</title>
+
+    <link rel="stylesheet" href="style.css?v=12">
+</head>
+
+<body class="case-study-page">
+    <main>
+
+   
+    <br>
+    <div class="centered-container">
+        <h2>&diams; Case Study &diams;</h2>
+        <h2>Designing and Developing a Database Cookbook</h2>
+    </div>
+    <br>
+    <br>
+    <br>
+
+        
+    <div class="two-part-container">
+
+        <div class="left-container">
+        <img src="images/cookbook.png" alt="screenshot of cookbook landing page recipe gallery">
+        </div>
+
+        <div class="right-container">
+            <h3>Overview</h3>
+              <p>
+                The UXID 241 cookbook is a 
+                responsive and database driven recipe library website, designed for guest users 
+                to browse and read recipes from the gallery, and permit authorized users enter the admin panel 
+                to safely edit, delete, and add recipes to the platform.
+                <br>
+                <br>
+
+                <a href="https://digmstudents.westphal.drexel.edu/~ays37/idm232-cook/index.php" class="button" target="_blank">Open Final Build</a>
+            </div>
+        </div>
+    
+
+
+    <div class="one-part-container">
+            <p>
+                This project was built using HTML, CSS, PHP, and MySQL and connects the user customizable back end to 
+                the established front end design, allowing for seamless recipe insertion, deletion, filtration, and further management to occur.
+            </p>
+
+
+
+        <hr class="divider">
+            <br>
+            <br>
+            <h3>Context and Challenges</h3>
+            <p>
+                This academic project was developed across one 10 week quarter, progressing from an initial 
+                form field to a complete cookbook platform as my knowledge of sessions, databases, and file handling grew.
+            </p>
+
+            <p>
+                The central challenges were creating a gallery that could be sorted by the user through text input, or a clicked 
+                category. Prepared statements were used throughout to efficiently display the user's 
+                selected recipe or category in full, showcasing all corresponding 
+                information in the same consistent style.
+            </p>
+                
+            <p>It was also crucial to ensure a safe authentication process by only storing scrambled passwords, booting non admin from 
+                the admin panel, catching all malicious files entrys, and never committing personal information to GitHub.
+            </p>
+        </div>
+        
+        <br>
+        <div class="centered-container">
+            <div class="one-fourth-item"><img src="images/cookbook-2.gif" alt="video of cookbook filters"></div>
+            <a href="https://digmstudents.westphal.drexel.edu/~ays37/idm232-cook/index.php?category=Pork" class="button" target="_blank">Open Final Build</a>
+        </div>
+
+
+        <br>
+       
+       
+
+        <div class="one-part-container">
+            
+            <h3>Process and Insight</h3>
+
+            <p>
+                Before working on back end development, I established the visual identity 
+                I wanted for this cookbook platform and went with a warm gold, cream, black, and white 
+                color palette, and searched for web safe fonts that were elegant against the color palette.
+            </p>
+            </div>
+
+            <div class="centered-container">
+            <div class="one-fourth-item"><img src="images/cookbook-3.png" alt="screenshot of mobile and desktop layout"></div><br><br>
+            </div>
+
+
+
+            <div class="one-part-container">
+            <p>All fonts from 1001 Fonts - Fonts Used: Highcrest, The Munday, Glacial Indifference </p>
+            <p>
+                To display all recipes I formatted each recipe onto the same reusable card container, 
+                having each card display the recipe's title, image, subtitle, category, and servings. CSS variables were 
+                also introduced to conveniently manage repeated colors across the interface. 
+                Reusable button styles, instruction containers, tools/tips sections, were also put into effect to 
+                maintain a uniform design and consistency in every page.
+            </p>
+            </div>
+            
+            <div class="centered-container">
+            <div class="one-fourth-item"><img src="images/cookbook-6.png" alt="screenshot of mobile and desktop layout"></div><br>
+            </div>
+
+
+            <div class="one-part-container">
+            <p>
+                The website uses a MySQL database in phpMyAdmin to organize recipes, 
+                categories, instructions, and users separately so 
+                that any recipe ID can be easily pulled with all of its corresponding information following.
+                An SQL INNER JOIN connects recipes to their categories, allowing descriptive category names to be displayed, 
+                instead of just an integer.
+            </p>
+
+            <p>
+                PHP retrieves all necessary recipe information from MySQL and inserts the information 
+                into its placeholders inside of reusable recipe cards. This search functionality uses prepared 
+                statements throughout to retrieve recipes matching a visitor's search term or selection to narrow 
+                down the displayed results. 
+            </p>
+
+            <p>
+                This approach lets visitors search the database while preventing the risk of malicious SQL injections.
+            </p>
+
+            <br><br>
+            <h3>Testing and Refinement</h3>
+            
+            <p>
+                During the development of the "Edit" and "Add a Recipe" function, 
+                a challenge came up in saving and applying the user's form entries to the 
+                database. Upon examination, this error occurred because only the basic fields
+                were being saved, and I needed to expand the database's INSERT operation 
+                to accommodate for new instructions, images, tools, and tips to be saved.
+            </p>
+
+            <p>
+                The file uploading sequence also went through extensive testing 
+                since the consequences of inserting malicious code disguised as a 
+                regular image would be costly. To combat this, every image upload is 
+                checked for its real file type, trimmed of excess characters, and is given a safe 
+                extension so that the upload can be made safely.
+            </p>
+            </div>
+
+            <div class="centered-container">
+            <div class="one-fourth-item"><img src="images/cookbook-7.png" alt="screenshot of mobile and desktop layout"></div><br>
+            </div>
+
+            <div class="one-part-container">
+            <p>
+                But I didn't want anyone to be able to edit, upload, and delete recipes. Only authorized users 
+                who were actively signed into the admin panel could be able to manipulate recipes. If a new
+                user desires to sign into the Admin page, they must create a new account and 
+                provide a legitimate email and password. If a field contains an error, a general error message 
+                will be displayed.
+            </p>
+            </div>
+
+            <div class="centered-container">
+            <div class="one-fourth-item"><img src="images/cookbook-8.png" alt="screenshot of mobile and desktop layout"></div><br><br>
+            </div>
+            
+            <div class="one-part-container">
+            <p>
+                Once users register an account with the Admin panel, their email and scrambled password hash 
+                are stored securely in the database, only comparing scrambled password values with each other, and 
+                never disclosing the real password to anyone.
+            </p>
+
+            <p>
+                The website uses PHP sessions to manage Admin access, and ensure a page block if user given credentials are not met. 
+                Security and safe user inputs were a priority throughout this project and strengthened my 
+                knowledge of best practices when handling sensitive inputs and potentially harmful form entries. 
+            </p>
+            </div>
+
+            
+            <div class="one-part-container">
+            <br>
+            <h3>Results & Reflection</h3>
+
+            <p>
+                The finished cookbook achieved its primary functional goals. 
+                Visitors can browse the entire array of recipes, neatly sorted into 
+                recipe cards, and expandable and filterable upon click. And authenticated users can edit, create, and delete recipes from their end without 
+                having to go into the database manually, and their password and file entries are ensured. 
+            </p>
+
+            <p>
+                The key lessons this project taught me was how many safeguards are required when handling 
+                sensitive user data and potentially malicious files. This was my first step in 
+                the back end developer role, and I learned valuable lessons in how necessary enacting   
+                each precaution was. 
+            </p>
+
+            <p>
+                If this project were to continue, I would user test it to make evidence supported changes to my 
+                "Edit" and "Add a Recipe" forms since I am aware that they look lengthy and poorly structured. But ultimately, 
+                I am proud of how my understanding of databases, sessions, 
+                and file handling has grown throughout these 10 weeks.
+            </p>
+            </div>
+    </main>
+
+
+
+
+</body>
+
+</html>
