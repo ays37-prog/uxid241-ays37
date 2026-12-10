@@ -18,6 +18,11 @@ This repository contains my quarter-long web cookbook for UXID 241. The project 
 
 7. Open the project through `localhost` in a web browser. Do not open `index.php` directly from your htdocs folder.
 
+## Case Study
+
+You can read this project's case study here: https://digmstudents.westphal.drexel.edu/~ays37/idm232-cook/case-study.html
+
+
 ## AI use
 All AI-generated code in this project will be cited inline, according to the course AI policy with comments.
 
